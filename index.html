@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operator Observation - Harvester</title>
+<meta name="theme-color" content="#12304a">
+<meta name="description" content="Checklist observasi kompetensi operator Harvester, mendukung offline dan sinkronisasi Google Sheets.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>const GOOGLE_SHEETS_WEB_APP_URL="https://script.google.com/macros/s/AKfycbyGYJeNXH-U_MdQ4bVDi7Y9Kj6gfGgK3BqgPetP2eJe7hAUNnLRhQUn1kIRH_EhQ7xv/exec";function getGoogleSheetsUrl(){return GOOGLE_SHEETS_WEB_APP_URL;}</script>
+<style>
+:root{--navy:#12304a;--blue:#1769aa;--teal:#0f766e;--bg:#f3f6fa;--line:#d8e1eb;--text:#182536;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#12304a,#1769aa);color:#fff;padding:22px 18px}
+.header-inner{max-width:1250px;margin:auto}
+h1{margin:0 0 6px;font-size:25px}
+header p{margin:0;color:#dceaf7;font-size:14px}
+main{max-width:1250px;margin:20px auto;padding:0 14px 40px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;background:#fff;padding:16px;border:1px solid var(--line);border-radius:12px;margin:20px 0 16px;box-shadow:0 3px 12px #16324b12}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:#fff}.green{background:#12805c;color:#fff}.dark{background:var(--navy);color:#fff}.light{background:#e8eef5;color:#26384b}.danger{background:#fee2e2;color:#991b1b}
+button:hover{filter:brightness(.96)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
+.card h2{font-size:18px;margin:0 0 15px;color:var(--navy)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+label{font-size:12px;font-weight:700;color:#46566a;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:14px Arial;background:#fff;color:var(--text)}
+textarea{min-height:70px;resize:vertical}
+.groupbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf1f8;border:1px solid var(--line);padding:12px;border-radius:9px;margin:18px 0 10px}
+.groupbar h3{margin:0;color:var(--navy);font-size:15px}
+.item{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:#fff}
+.item-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.item-title{font-weight:700;font-size:14px;line-height:1.45}
+.item-sub{font-size:12px;color:var(--muted);margin:5px 0 12px}
+.passgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0}
+.pass{display:flex;align-items:center;justify-content:center;gap:7px;background:#f4f7fb;border:1px solid #d8e1eb;border-radius:7px;padding:9px 5px;font-size:12px}
+.pass select{width:100%;max-width:90px;padding:8px 5px;font-weight:800;text-align:center;border:1px solid #cbd5e1;border-radius:6px;background:#fff;margin:0}
+.pass{min-height:46px;cursor:pointer;justify-content:center;text-align:center}
+.pass.pass-one{background:#d1fae5;border-color:#0f766e;color:#065f46;font-weight:800}.pass.pass-zero{background:#fee2e2;border-color:#dc2626;color:#991b1b;font-weight:800}.pass.pass-na{background:#f1f5f9;border-color:#94a3b8;color:#475569}
+.competence-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;margin:12px 0 18px;background:#fff;padding:12px;border:1px solid var(--line);border-radius:10px;position:sticky;top:12px;z-index:4;box-shadow:0 3px 10px #16324b10}
+.competence-nav button{background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;font-size:13px;width:100%;max-width:none;min-height:40px;text-align:center}
+.competence-nav button span{background:#1d4ed8;color:white;border-radius:50%;width:22px;height:22px;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+
+.competence-nav button.active{box-shadow:0 0 0 2px #93c5fd}
+.competence-section{scroll-margin-top:155px}
+.competence-nav button:hover{background:#bfdbfe}
+.competence-nav button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.groupbar{background:#dbeafe;border-color:#93c5fd}
+.groupbar h3{color:#1e3a8a}
+.item{background:#fff;border-left:5px solid #0f766e}
+.item-title{background:#ecfdf5;color:#065f46;padding:8px 10px;border-radius:7px;border:1px solid #a7f3d0}
+.item-sub{background:#f1f5f9;color:#475569;padding:6px 9px;border-radius:6px;display:inline-block;margin:7px 0 10px}
+
+.resultline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.count{font-weight:700;background:#e8eef5;padding:7px 10px;border-radius:7px;font-size:12px}
+.result{font-weight:800;padding:7px 10px;border-radius:7px;font-size:12px}
+.high{background:#fee2e2;color:#991b1b}.medium{background:#fef3c7;color:#92400e}.maint{background:#dcfce7;color:#166534}
+.item textarea{min-height:55px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.metric strong{font-size:20px;color:var(--navy)}
+.metric label{margin:0 0 6px}
+.progress-track{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,#0f766e,#22c55e);width:0%;transition:width .2s}
+.chart-row{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.chart-row .progress-track{margin:0}
+.chart-row strong{text-align:right}\n@media(max-width:760px){.dashboard-grid{grid-template-columns:1fr}.competence-nav{top:8px;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}.competence-nav button{width:100%;max-width:none;padding:8px 6px;font-size:12px;min-height:36px}.competence-nav button span{width:20px;height:20px;flex-basis:20px}.chart-row{grid-template-columns:100px 1fr 45px}}
+.small{font-size:12px;color:var(--muted)}
+.status{margin-left:auto;font-size:12px;color:var(--muted);align-self:center}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:760px){.fields{grid-template-columns:1fr 1fr}.passgrid{gap:4px}.item{padding:11px}button.pass-cycle{font-size:10px;padding:8px 2px;gap:4px}button.pass-cycle span{font-size:10px}button.pass-cycle .pass-value{font-size:18px}h1{font-size:21px}}
+@media(max-width:480px){.fields{grid-template-columns:1fr}.toolbar button{flex:1}.passgrid{grid-template-columns:repeat(7,1fr)}}
+
+.passgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0;align-items:stretch}
+button.pass-cycle{width:100%;min-width:0;min-height:68px;padding:8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;line-height:1.2;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;border:1px solid #94a3b8;border-radius:8px;background:#f1f5f9;color:#475569;white-space:normal}
+button.pass-cycle span{display:block;width:100%;text-align:center;font-size:12px;line-height:1.2;font-weight:700}
+button.pass-cycle .pass-value{display:block;width:100%;text-align:center;font-size:20px;line-height:1.1;margin:0;font-weight:800}
+.pass-cycle.pass-one{background:#d1fae5;border-color:#0f766e;color:#065f46}
+.pass-cycle.pass-zero{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.pass-cycle.pass-na{background:#f1f5f9;border-color:#94a3b8;color:#475569}
+.pass-cycle:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+
+
+.category-chart-row{display:grid;grid-template-columns:minmax(150px,220px) 1fr 45px;gap:10px;align-items:center;margin:13px 0;font-size:13px}
+.category-track{height:20px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.category-fill{height:100%;width:0%;transition:width .2s;border-radius:6px}
+.category-high{background:#dc2626}.category-medium{background:#f59e0b}.category-maint{background:#16a34a}
+.category-chart-row strong{text-align:right}
+@media(max-width:600px){.category-chart-row{grid-template-columns:115px 1fr 35px;gap:7px;font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<h1>Operator Observation</h1>
+<p>Harvester / Forestry Operation • Checklist kompetensi dan improvement operator</p>
+</div></header>
+<main>
+<section class="card">
+<h2>Identitas Observasi</h2>
+<div class="fields">
+<div><label for="nama">NAMA PERUSAHAAN</label><input id="nama" placeholder="Nama perusahaan"></div>
+<div><label for="tanggal">TANGGAL</label><input id="tanggal" type="date"></div>
+<div><label for="observer">OBSERVER</label><input id="observer" placeholder="Nama observer"></div>
+<div><label for="unit">SN/No. Unit</label><input id="unit" placeholder="Serial number / nomor unit"></div>
+<div><label for="pit">Pit</label><input id="pit" placeholder="Nama pit"></div>
+<div><label for="lokasi">Lokasi</label><input id="lokasi" placeholder="Lokasi observasi"></div>
+<div><label for="operator">OPERATOR</label><input id="operator" placeholder="Nama operator"></div>
+</div>
+<p class="small">Identitas ini akan otomatis dimasukkan ke seluruh baris checklist saat diekspor.</p>
+</section>
+
+<section class="card">
+<h2>Checklist Kompetensi</h2>
+<p class="small">Centang Pass 1–7 jika item memenuhi kriteria pada pass tersebut. COUNT dan RESULT dihitung otomatis.</p>
+<div id="competenceNav" class="competence-nav" aria-label="Pilih kompetensi"></div>
+<div id="checklist"></div>
+</section>
+<section class="card" id="dashboardCard">
+<h2>Dashboard Observasi</h2>
+<div class="dashboard-grid">
+  <div class="metric"><label>Persentase Pemenuhan</label><strong id="overallPercent">0%</strong><div class="progress-track"><div class="progress-fill" id="overallBar"></div></div><div class="small" id="overallDetail">0 memenuhi dari 0 item terobservasi</div></div>
+  <div class="metric"><label>Total Pass 1 (Memenuhi)</label><strong id="passOneTotal">0</strong><div class="small">Total status memenuhi</div></div>
+  <div class="metric"><label>Total Pass 0 (Tidak Memenuhi)</label><strong id="passZeroTotal">0</strong><div class="small">Total status tidak memenuhi</div></div>
+</div>
+<h3 style="color:var(--navy);margin:22px 0 8px">Progress per Kompetensi</h3><div id="competenceChart"></div>
+<h3 style="color:var(--navy);margin:24px 0 8px">Distribusi Hasil Checklist</h3>
+<p class="small">Jumlah item berdasarkan formula RESULT pada setiap checklist. Grafik otomatis diperbarui saat Pass berubah.</p>
+<div id="resultCategoryChart" aria-live="polite"></div>
+</section>
+<section class="card"><h2>Status Sinkronisasi</h2><p class="small" id="syncStatus">Aplikasi terhubung ke Google Apps Script. Data dapat dikirim ke Spreadsheet.</p><p class="small" id="pendingCount">Data antrean: 0</p><p class="small">Pengiriman menggunakan Google Apps Script Web App. URL Google Apps Script sudah tertanam di aplikasi; tidak perlu konfigurasi di perangkat.</p></section>
+<div class="toolbar">
+<button class="primary" onclick="exportExcel()">⬇ Export Excel</button>
+<button class="green" onclick="saveDraft()">💾 Simpan Draft</button>
+<button class="dark" onclick="loadDraft()">↻ Buka Draft</button>
+<button class="danger" onclick="clearForm()">Form Baru</button>
+<button class="primary" onclick="sendToSheets()">☁ Kirim ke Spreadsheet</button>
+<button class="light" onclick="retryPendingSync()">↻ Kirim Data Tertunda</button>
+<span class="status" id="status">Data belum diekspor</span>
+</div>
+<footer>Operator Observation Harvester • PWA offline-ready • Draft tersimpan di perangkat ini</footer>
+</main>
+<script>
+const checklistData = [
+["Grab","1.1 App Harvester Head","Head Tegak lurus pohon","Head Tegak lurus pohon","Perhatikan delimbing dan Head tegak lurus permukaan tanah"],
+["Grab","1.1 App Harvester Head","Feed Roller, Knife dalam posisi Open","Feed Roller, Knife dalam posisi Open","Tekan tombol Feedroller dan delimbing open atau tilt up sebelum mengarah ke pohon"],
+["Grab","1.1 App Harvester Head","Head berada di kiri sesuai dengan arah tumbang 23–68 derajat ke arah kanan","Head berada di kiri sesuai dengan arah tumbang 23–68 derajat ke arah kanan","Perhatikan arah tumbang dan lakukan proses grab pohon ke arah jam 1–3"],
+["Grab","1.1 App Harvester Head","Posisi head maksimal 10 cm dari tanah (menyisakan tunggul maksimal 10 cm)","Posisi head maksimal 10 cm dari tanah (menyisakan tunggul maksimal 10 cm)","Letakkan head secara perlahan ke bawah, pastikan dekat permukaan. Jangan terlalu tinggi"],
+["Grab","1.2 App. Attachment Cylinder","Attachment tidak endstroke","Attachment tidak endstroke","Sisakan beberapa cm agar tidak endstroke"],
+["Grab","1.3 App Track","Arah posisi track dan pohon berdiri tidak lebih dari 90 derajat","Arah posisi track dan pohon berdiri tidak lebih dari 90 derajat","Arahkan track maju ke depan dengan posisi track di tengah jalur tanam"],
+["Grab","1.3 App Track","Front idler berada di arah depan","Front idler berada di arah depan","Pastikan front idler di depan"],
+["Grab","1.3 App Track","Unit berada di pohon 1 (atau di tengah) jalur tanam/jalur penebangan","Unit berada di pohon 1 (atau di tengah) jalur tanam/jalur penebangan","Pastikan menghadap pohon ke-1"],
+["Grab","1.4 Awareness","Tidak memotong kosongan","Tidak memotong kosongan","Jangan menekan tombol saw ketika tidak menebang atau memotong"],
+["Grab","1.4 Awareness","Head tidak membentur pohon lain","Head tidak membentur pohon lain","Perhatikan kecepatan swing dan urutan penebangan"],
+["Grab","1.4 Awareness","Urutan pohon harus berurut agar head tidak terjepit atau terbentur","Urutan pohon harus berurut agar head tidak terjepit atau terbentur","Lakukan pemotongan berpola, mulai dari tengah atau jarak terdekat"],
+["Grab","1.4 Awareness","Memperhatikan arah angin dan arah tumbang","Memperhatikan arah angin dan arah tumbang","Perhatikan arah gerakan dahan di atas"],
+["Felling","2.1 App Harvester Head","Pemotongan pohon dengan arah tumbang ke kanan","","Perhatikan arah tumbang"],
+["Felling","2.1 App Harvester Head","Tilt down ketika pohon telah terpotong sepenuhnya","Tilt down ketika pohon telah terpotong sepenuhnya","Lakukan tilt down hanya ketika pohon telah terpotong"],
+["Felling","2.2 Awareness","Tidak mencabut pohon","Tidak mencabut pohon","Lakukan proses grab yang benar. Jangan mencabut pohon"],
+["Felling","2.2 Awareness","Posisi arah rebah pohon ke kanan (hindari pohon patah di tengah demi keamanan alat dan operator)","Posisi arah rebah pohon ke kanan (hindari pohon patah di tengah demi keamanan alat dan operator)","Pastikan head di kiri agar arah tumbang ke kanan"],
+["Swing load","3.1 App Swing","Tidak melakukan counter swing ke arah jatuh pohon","Tidak melakukan counter swing ke arah jatuh pohon","Perhatikan arah swing dan jangan swing ke arah jatuh pohon"],
+["Swing load","3.1 App Swing","Sudut swing di bawah 90 derajat","Sudut swing di bawah 90 derajat","Posisikan kayu di kiri unit"],
+["Swing load","3.1 App Swing","Head tidak membentur pohon lain","Head tidak membentur pohon lain","Perhatikan arah tumpukan dan gerakan selanjutnya agar head tidak membentur"],
+["Swing load","3.2 Awareness","Tidak memotong kosongan","Tidak memotong kosongan","Jangan menekan tombol saw ketika tidak menebang atau memotong"],
+["Swing load","3.2 Awareness","Tidak melakukan tilt up ketika pohon sudah terjatuh","Tidak melakukan tilt up ketika pohon sudah terjatuh","Setelah pohon terjatuh, lakukan swing dengan baik dan hindari membentur cabin"],
+["Swing load","3.2 Awareness","Ketika pohon terjepit, berhati-hati melakukan swing agar unit tidak terbentur batang pohon","Ketika pohon terjepit, berhati-hati melakukan swing agar unit tidak terbentur batang pohon","Perhatikan posisi ketika melakukan roll agar tidak membentur cabin"],
+["Debarking","4.1 App Harvester Head","Posisi pengupasan tidak mengarah ke cabin operator dan disesuaikan request forwarder","Posisi pengupasan tidak mengarah ke cabin operator dan disesuaikan request forwarder","Perhatikan posisi tumpukan agar ditumpuk dengan rapi"],
+["Debarking","4.1 App Harvester Head","Proses pengupasan berawal dari pangkal pohon","Proses pengupasan berawal dari pangkal pohon","Pastikan pangkal dikupas terlebih dahulu agar mudah ke ujung pohon"],
+["Debarking","4.1 App Harvester Head","Pengupasan bertahap sampai tingkat kebersihan minimal 90%","Pengupasan bertahap sampai tingkat kebersihan minimal 90%","Lakukan beberapa kali rolling untuk memastikan kupasan minimal 90%"],
+["Debarking","4.2 Awareness","Hasil kupasan ditempatkan di depan track","Hasil kupasan ditempatkan di depan track","Tumpuk di depan track"],
+["Cutting","5.1 App Harvester Head","Bagian pohon yang akan dipotong sejajar di atas tumpukan pohon yang sudah dipotong sebelumnya","Bagian pohon yang akan dipotong sejajar di atas tumpukan pohon yang sudah dipotong sebelumnya","Tempatkan dengan ketinggian pendek dan sejajar dengan tumpukan sebelumnya"],
+["Cutting","5.1 App Harvester Head","Satu kali langkah cutting dan potongan sesuai permintaan","Satu kali langkah cutting dan potongan sesuai permintaan","Pastikan batang pohon telah terpotong lalu tombol dilepas"],
+["Cutting","5.1 App Harvester Head","Posisi tumpukan sebelah kiri unit","Posisi tumpukan sebelah kiri unit","Tumpuk kayu dengan rapi dan berhati-hati ketika menggerakkan rotor"],
+["Cutting","5.1 App Harvester Head","Tidak memotong kosongan","Tidak memotong kosongan","Jangan menekan tombol saw ketika tidak menebang atau memotong"],
+["Cutting","5.1 App Harvester Head","Saw bar tidak mengarah ke depan unit","Saw bar tidak mengarah ke depan unit","Perhatikan arah tumpukan dan arah potong saw bar"],
+["Cutting","5.1 App Harvester Head","Posisi tumpukan kayu rapi tidak melintang","Posisi tumpukan kayu rapi tidak melintang","Pastikan potongan sejajar dengan pohon sebelumnya dan potong dengan ketinggian pendek"],
+["Cutting","5.1 App Harvester Head","Jarak head terhadap tumpukan kayu kurang dari 1 meter","Jarak head terhadap tumpukan kayu kurang dari 1 meter","Tempatkan head dengan jarak cukup pendek terhadap permukaan tanah"],
+["Swing Empty","6.1 App Harvester Head","Tidak melakukan counter swing","Tidak melakukan counter swing","Perhatikan gerakan selanjutnya dan jaga kecepatan swing"],
+["Swing Empty","6.1 App Harvester Head","Arah swing menuju pohon berikutnya dengan urutan tepat (menghindari head terjepit)","Arah swing menuju pohon berikutnya dengan urutan tepat (menghindari head terjepit)","Perhatikan pohon yang akan ditebang dan urutan sebelum menggerakkan swing empty"],
+["Swing Empty","6.1 App Harvester Head","Tidak memotong kosongan","Tidak memotong kosongan","Jangan menekan tombol saw ketika tidak menebang atau memotong"],
+["Swing Empty","6.1 App Harvester Head","Head ke posisi tilt up dan open","Head ke posisi tilt up dan open","Tekan tilt up bersamaan dengan swing"],
+["Swing Empty","6.1 App Harvester Head","Head tidak membentur pohon","Head tidak membentur pohon","Jaga kecepatan swing empty"]
+];
+
+const host = document.getElementById("checklist");
+function renderCompetenceNav(){
+  const nav=document.getElementById("competenceNav");
+  const names=[...new Set(checklistData.map(d=>d[0]))];
+  nav.innerHTML=names.map((name,i)=>`<button type="button" data-competence="${esc(name)}"><span>${i+1}</span><strong>${esc(name)}</strong></button>`).join("");
+  nav.querySelectorAll("button[data-competence]").forEach(button=>button.addEventListener("click",()=>goCompetence(button.dataset.competence,button)));
+}
+function idxSafe(value){
+  return String(value).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+function renderChecklist(){
+  let last="";
+  checklistData.forEach((d,i)=>{
+    if(d[0]!==last){host.insertAdjacentHTML("beforeend",`<div class="groupbar competence-section" id="competence-${idxSafe(d[0])}"><h3>${esc(d[0])}</h3><span class="small">${esc(d[1])}</span></div>`);last=d[0];}
+    const passes=Array.from({length:7},(_,p)=>`<button type="button" class="pass pass-na pass-cycle" id="passlabel-${i}-${p+1}" data-i="${i}" data-p="${p+1}" data-value="-" aria-label="Pass ${p+1}: belum diobservasi" onclick="cyclePass(${i},${p+1})"><span>Pass ${p+1}</span><strong class="pass-value">-</strong></button>`).join("");
+    host.insertAdjacentHTML("beforeend",`
+    <article class="item" id="item${i}" data-index="${i}">
+      <div class="item-head"><div><div class="item-title">${i+1}. ${esc(d[2])}</div><div class="item-sub">${esc(d[1])}</div></div></div>
+      <div class="passgrid">${passes}</div>
+      <div class="resultline"><span class="count" id="count${i}">COUNT: 0 / 7</span><span class="result high" id="result${i}">HIGH IMPROVEMENT</span></div>
+      <label>Suggest Improvement</label><textarea class="suggest" id="suggest${i}" placeholder="Saran improvement untuk operator">${esc(d[4])}</textarea>
+      <label style="margin-top:9px">Catatan Operator</label><textarea class="note" id="note${i}" placeholder="Catatan tambahan (opsional)"></textarea>
+    </article>`);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function goCompetence(name,button){
+  const target=[...document.querySelectorAll(".groupbar")].find(el=>el.querySelector("h3").textContent===name);
+  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll(".competence-nav button").forEach(b=>b.classList.remove("active"));
+  if(button)button.classList.add("active");
+}
+function cyclePass(i,p){
+  const button=document.getElementById(`passlabel-${i}-${p}`);
+  if(!button)return;
+  const current=button.dataset.value||"-";
+  const next=current==="-"?"1":current==="1"?"0":"-";
+  button.dataset.value=next;
+  button.querySelector(".pass-value").textContent=next;
+  button.setAttribute("aria-label",`Pass ${p}: ${next==="1"?"memenuhi":next==="0"?"tidak memenuhi":"belum diobservasi"}`);
+  button.className="pass pass-cycle "+(next==="1"?"pass-one":next==="0"?"pass-zero":"pass-na");
+  updateItem(i);
+}
+function getPassValues(i){
+  return [...document.querySelectorAll(`.pass-cycle[data-i="${i}"]`)].map(b=>b.dataset.value||"-");
+}
+function updateItem(i){
+  const values=getPassValues(i);
+  const fulfilled=values.filter(v=>v==="1").length;
+  const failed=values.filter(v=>v==="0").length;
+  const observed=fulfilled+failed;
+  const percent=observed?Math.round(fulfilled/observed*100):0;
+  const result=fulfilled<=2?"HIGH IMPROVEMENT":fulfilled<=5?"MEDIUM IMPROVEMENT":"MAINTENANCE CONDITION";
+  document.getElementById("count"+i).textContent=`COUNT: ${fulfilled} memenuhi • ${failed} tidak • ${values.filter(v=>v==="-").length} belum observasi`;
+  const el=document.getElementById("result"+i);
+  el.textContent=result;el.className="result "+(fulfilled<=2?"high":fulfilled<=5?"medium":"maint");
+  values.forEach((v,p)=>{
+    const label=document.getElementById(`passlabel-${i}-${p+1}`);
+    if(label)label.className="pass pass-cycle "+(v==="1"?"pass-one":v==="0"?"pass-zero":"pass-na");
+  });
+  updateDashboard();
+}
+function getRows(){
+  const meta=["nama","tanggal","observer","unit","pit","lokasi","operator"].map(id=>document.getElementById(id).value);
+  return checklistData.map((d,i)=>{
+    const pass=getPassValues(i);
+    const count=pass.filter(v=>v==="1").length;
+    const result=count<=2?"HIGH IMPROVEMENT":count<=5?"MEDIUM IMPROVEMENT":"MAINTENANCE CONDITION";
+    return [...meta,d[0],d[1],d[2],d[3],...pass,count,result,document.getElementById("suggest"+i).value,document.getElementById("note"+i).value];
+  });
+}
+function updateDashboard(){
+  let totalOne=0,totalZero=0,totalObserved=0;
+  const names=[...new Set(checklistData.map(d=>d[0]))];
+  const stats=names.map(name=>{
+    let one=0,zero=0;
+    checklistData.forEach((d,i)=>{if(d[0]!==name)return;getPassValues(i).forEach(v=>{if(v==="1")one++;else if(v==="0")zero++;});});
+    totalOne+=one;totalZero+=zero;totalObserved+=one+zero;
+    return {name,one,zero,observed:one+zero,percent:(one+zero)?Math.round(one/(one+zero)*100):0};
+  });
+  const overall=totalObserved?Math.round(totalOne/totalObserved*100):0;
+  document.getElementById("overallPercent").textContent=overall+"%";
+  document.getElementById("overallBar").style.width=overall+"%";
+  document.getElementById("overallDetail").textContent=`${totalOne} memenuhi dari ${totalObserved} pass terobservasi`;
+  document.getElementById("passOneTotal").textContent=totalOne;
+  document.getElementById("passZeroTotal").textContent=totalZero;
+  document.getElementById("competenceChart").innerHTML=stats.map(s=>`<div class="chart-row"><span>${esc(s.name)}</span><div class="progress-track"><div class="progress-fill" style="width:${s.percent}%"></div></div><strong>${s.percent}%</strong></div><div class="small" style="margin:-5px 0 10px 140px">${s.one} memenuhi / ${s.zero} tidak / ${checklistData.filter(d=>d[0]===s.name).length-s.observed} belum observasi</div>`).join("");
+  const categories={"HIGH IMPROVEMENT":0,"MEDIUM IMPROVEMENT":0,"MAINTENANCE CONDITION":0};
+  checklistData.forEach((d,i)=>{const count=getPassValues(i).filter(v=>v==="1").length;const result=count<=2?"HIGH IMPROVEMENT":count<=5?"MEDIUM IMPROVEMENT":"MAINTENANCE CONDITION";categories[result]++;});
+  const total=checklistData.length||1;
+  document.getElementById("resultCategoryChart").innerHTML=[
+    ["HIGH IMPROVEMENT",categories["HIGH IMPROVEMENT"],"category-high"],
+    ["MEDIUM IMPROVEMENT",categories["MEDIUM IMPROVEMENT"],"category-medium"],
+    ["MAINTENANCE CONDITION",categories["MAINTENANCE CONDITION"],"category-maint"]
+  ].map(([name,count,color])=>`<div class="category-chart-row"><span>${name}</span><div class="category-track"><div class="category-fill ${color}" style="width:${Math.round(count/total*100)}%"></div></div><strong>${count}</strong></div>`).join("");
+}
+
+const headers=["NAMA PERUSAHAAN","TANGGAL","OBSERVER","SN/No. Unit","Pit","Lokasi","OPERATOR","UNIT KOMPETENSI","ITEMS","DESKRIPSI CHECKLIST","RULE OF THUMB","Pass 1","Pass 2","Pass 3","Pass 4","Pass 5","Pass 6","Pass 7","COUNT","RESULT","SUGGEST IMPROVEMENT","Catatan Operator"];
+function exportExcel(){
+  const rows=getRows();
+  let table="<table><thead><tr>"+headers.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr></thead><tbody>";
+  rows.forEach(r=>table+="<tr>"+r.map(v=>`<td>${esc(v)}</td>`).join("")+"</tr>");
+  table+="</tbody></table>";
+  const html=`<html><head><meta charset="UTF-8"></head><body>${table}</body></html>`;
+  const blob=new Blob(["\ufeff",html],{type:"application/vnd.ms-excel;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="Operator_Observation_"+(document.getElementById("tanggal").value||"data")+".xls";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  document.getElementById("status").textContent=`Excel diekspor • ${rows.length} baris`;
+}
+function saveDraft(){
+  const data={meta:{},passes:[],suggest:[],notes:[]};
+  ["nama","tanggal","observer","unit","pit","lokasi","operator"].forEach(id=>data.meta[id]=document.getElementById(id).value);
+  checklistData.forEach((d,i)=>{
+    data.passes.push(getPassValues(i));
+    data.suggest.push(document.getElementById("suggest"+i).value);
+    data.notes.push(document.getElementById("note"+i).value);
+  });
+  localStorage.setItem("operatorObservationDraft",JSON.stringify(data));
+  document.getElementById("status").textContent="Draft tersimpan di browser perangkat ini";
+}
+function loadDraft(){
+  const data=JSON.parse(localStorage.getItem("operatorObservationDraft")||"null");
+  if(!data){alert("Draft belum ditemukan di browser ini.");return;}
+  Object.keys(data.meta).forEach(id=>document.getElementById(id).value=data.meta[id]||"");
+  checklistData.forEach((d,i)=>{
+    document.querySelectorAll(`.pass-cycle[data-i="${i}"]`).forEach((b,p)=>{const v=(data.passes[i]&&data.passes[i][p]!==undefined)?String(data.passes[i][p]):"-";b.dataset.value=v;b.querySelector(".pass-value").textContent=v;b.className="pass pass-cycle "+(v==="1"?"pass-one":v==="0"?"pass-zero":"pass-na");});
+    document.getElementById("suggest"+i).value=data.suggest[i]||"";
+    document.getElementById("note"+i).value=data.notes[i]||"";
+    updateItem(i);
+  });
+  document.getElementById("status").textContent="Draft dimuat";
+}
+function clearPasses(){
+  if(!confirm("Reset semua Pass checklist?"))return;
+  document.querySelectorAll(".pass-cycle").forEach(b=>{b.dataset.value="-";b.querySelector(".pass-value").textContent="-";b.className="pass pass-cycle pass-na";});
+  checklistData.forEach((d,i)=>updateItem(i));
+}
+function clearForm(){
+  if(!confirm("Kosongkan identitas, Pass, dan catatan?"))return;
+  ["nama","tanggal","observer","unit","pit","lokasi","operator"].forEach(id=>document.getElementById(id).value="");
+  checklistData.forEach((d,i)=>{
+    document.querySelectorAll(`.pass-cycle[data-i="${i}"]`).forEach(b=>{b.dataset.value="-";b.querySelector(".pass-value").textContent="-";b.className="pass pass-cycle pass-na";});
+    document.getElementById("suggest"+i).value=d[4];
+    document.getElementById("note"+i).value="";
+    updateItem(i);
+  });
+}
+
+const SYNC_QUEUE_KEY="operatorObservationSyncQueue";
+function getSyncQueue(){try{return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||"[]");}catch(e){return [];}}
+function setSyncQueue(queue){localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(queue));updateSyncStatus();}
+function updateSyncStatus(){const q=getSyncQueue();const pending=document.getElementById("pendingCount");const status=document.getElementById("syncStatus");if(pending)pending.textContent=`Data antrean belum terkirim: ${q.length}`;if(status)status.textContent=q.length?`${q.length} paket observasi tersimpan lokal menunggu dikirim.`:"Antrean kosong. Data yang dikirim sudah tersinkron atau belum ada paket kiriman.";}
+function createSubmission(){return {submissionId:(crypto.randomUUID?crypto.randomUUID():"obs-"+Date.now()+"-"+Math.random().toString(16).slice(2)),submittedAt:new Date().toISOString(),metadata:["nama","tanggal","observer","unit","pit","lokasi","operator"].reduce((o,id)=>{o[id]=document.getElementById(id).value;return o;},{}),headers:headers,rows:getRows()};}
+async function sendToSheets(){
+  const url=getGoogleSheetsUrl();
+  if(!url){alert("URL Google Apps Script belum tersedia di aplikasi.");return;}
+  const packet=createSubmission();const queue=getSyncQueue();queue.push(packet);setSyncQueue(queue);
+  if(!navigator.onLine){document.getElementById("syncStatus").textContent="Offline: data sudah masuk antrean lokal dan akan dikirim saat online.";alert("Perangkat sedang offline. Data observasi sudah masuk antrean dan tidak hilang.");return;}
+  await retryPendingSync();
+}
+async function retryPendingSync(){
+  const url=getGoogleSheetsUrl();
+  if(!url){alert("URL Google Apps Script belum tersedia di aplikasi.");return;}
+  if(!navigator.onLine){document.getElementById("syncStatus").textContent="Offline. Antrean aman tersimpan di perangkat.";return;}
+  let queue=getSyncQueue();if(!queue.length){updateSyncStatus();alert("Tidak ada data tertunda untuk dikirim.");return;}
+  document.getElementById("syncStatus").textContent="Mengirim antrean ke Google Spreadsheet…";
+  const remaining=[];let sent=0;
+  for(const packet of queue){try{const response=await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(packet)});if(response.type!=="opaque"&&!response.ok)throw new Error("HTTP "+response.status);sent++;}catch(error){remaining.push(packet);console.error("Sync gagal",error);}}
+  setSyncQueue(remaining);document.getElementById("syncStatus").textContent=`Pengiriman ${sent} paket dicoba; tersisa ${remaining.length} paket di antrean. Karena mode browser no-cors, konfirmasi server tidak dapat dibaca langsung.`;
+  if(sent)alert(`Sinkronisasi selesai: ${sent} paket terkirim. ${remaining.length} masih tertunda.`);else alert("Belum berhasil mengirim data. Antrean tetap disimpan untuk dicoba lagi.");
+}
+window.addEventListener("online",()=>{updateSyncStatus();if(getSyncQueue().length)document.getElementById("syncStatus").textContent="Internet terdeteksi. Tekan Kirim Data Tertunda untuk sinkronisasi.";});
+
+document.addEventListener("DOMContentLoaded",()=>{
+  try {
+    renderCompetenceNav();
+    renderChecklist();
+    document.getElementById("tanggal").value=new Date().toISOString().slice(0,10);
+    document.getElementById("status").textContent=`Checklist tampil • ${checklistData.length} item`;
+    checklistData.forEach((d,i)=>updateItem(i));
+    updateSyncStatus();
+    if(getGoogleSheetsUrl())document.getElementById("syncStatus").textContent="URL Google Sheets sudah dikonfigurasi di browser ini. Siap mengirim data.";
+    if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("service-worker.js").catch(err=>console.warn("Service worker gagal terdaftar",err));
+  } catch(error) {
+    document.getElementById("checklist").innerHTML='<div class="item" style="border-color:#dc2626;color:#991b1b"><strong>Form gagal dimuat.</strong><br>Silakan refresh halaman. Detail error: '+esc(error.message)+'</div>';
+    console.error("Render checklist error:",error);
+  }
+});
+</script>
+</body>
+</html>

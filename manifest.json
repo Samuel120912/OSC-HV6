@@ -1,0 +1,19 @@
+{
+  "name": "Operator Observation Harvester",
+  "short_name": "Op Observation",
+  "description": "Checklist observasi operator Harvester dengan dukungan offline",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fa",
+  "theme_color": "#12304a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
